@@ -129,6 +129,14 @@ This leads to something Jake and I have been calling Scored Bayesian Computation
 
 This suggests a formalization of Bruce Hill's "evaluation game" as the testbed for this effort.
 
+## Where I stand {#sec-notes-stance}
+
+- I am rather convinced by the de Finetti approach to probability and statistics, and I consider myself a committed subjectivist.
+- I am also rather sympathetic to Good's practical bent, which explicitly recognizes the cost of calculating and that probabilities can change before any data are seen. He calls it Type II rationality [@Good1983]. I think every researcher or research team takes this as a given, at least implicitly.
+- I am also attracted to Wilkinson's point that ABC is exact for the wrong model [@Wilkinson2013]. I am not so pure a de Finettian that I think people have to *really* believe their models. I think they only really kind of "try them on" for an experiment. I think people are, reasonably, more non-committal about such things. Perhaps this is Good again, and his "black box theory."
+- How does the Wilkinson point relate to Good's Type II rationality?
+- I really am attracted to Hill's constructivist and practical orientation, and I am drawn to the "evaluation game" framework for testing these things on practical research problems.
+
 # Claude's reading of the notes {#sec-response}
 
 *Status: Claude's proposal, 2026-12-19, unconfirmed. Where it leans on the literature it is from memory unless a source in `biblio.bib` is cited, and the sources named without a citation are listed in @sec-reading to be checked.*
@@ -143,6 +151,22 @@ The thought has a modest form and an ambitious form, and they should be kept apa
 
 Two cautions. The answer may often be that the choice hardly matters, because any reasonable sampler gives the same forecasts. That would still be worth knowing, since it says to use the cheapest, and the testbed's first results point that way. And judging by forecasts needs a great deal of data: 100 days did not settle the testbed's comparisons. So nobody can replay the contest for every new problem, and what the project can offer in practice is guidance with reasons behind it, which is why classification is the right aim.
 
+## The stance: three authors, three jobs {#sec-stance}
+
+The position of @sec-notes-stance holds together, and it can be said in one line: de Finetti for what is asserted, Good for how one gets there, Hill for how it is tested.
+
+**Trying a model on is not a departure from de Finetti.** For de Finetti the parameter and the likelihood are scaffolding, and what a person asserts is a prevision for things that can be observed. A model that is tried on is a way of arriving at a forecast. The forecast is what is asserted and scored, so coherence is owed there and not to the model. Hill held this practical view as a de Finettian. The reading of Good's black box theory offered here, to be confirmed against the source [@Good1962], is that the theory is a box into which a person feeds judgments, which may be rough, and from which further judgments come out; when the output is unacceptable the person revises what went in. Trying a model on is feeding it to the box.
+
+**How Wilkinson's point relates to Type II rationality.** The tolerance in ABC looks like a concession to cost: near misses are accepted because exact matches never come. That is a Type II compromise. Wilkinson reads the same tolerance as a statement of belief: the simulator does not reproduce the data exactly, and the tolerance says by how much. On that reading the computation is exact for a model that includes the error. So his point turns a compromise made for cost into an exact analysis of another model. Three things follow.
+
+1. *The move is general, with limits.* Many approximate computations are exact for something that can be named: ABC for a model with error, the Laplace approximation for a normal model, a posterior built on a loss for a different criterion, selection by score for the prior cut down to a level set. Others are exact for nothing that can be named, only unfinished: a Markov chain stopped early, an importance sample that is too small. "What is it exact for?" is therefore a dimension of the classification, and it is added to @sec-dimensions.
+2. *It separates belief from budget.* If the tolerance the budget forces is about the error the researcher believes in, nothing is lost. If the budget forces a larger one, the difference is the real cost of limited computing, and the evaluation game can measure it.
+3. *It is a consolation only when the other model is one the researcher would try on.* In practice the tolerance is set by the acceptance rate and the summaries by convenience. In the testbed it was the summaries and not the tolerance that put ABC far from the posterior. Read Wilkinson's way, that is the exact answer of a person who saw only the summaries. That person is less informed, which is a different thing from doubting the model.
+
+The common root is that both deny there is one right posterior to be hit. For Wilkinson there are exact answers to different questions. For Good probabilities are provisional and move with thought. Put together: the menu of samplers is a menu of models one can afford, the choice among them is the Type II decision, and Hill's game is where it is settled. This is the testbed's rule that a reference posterior is never the verdict, with a reason behind it.
+
+**A tension to keep in view.** If nobody quite believes the model, it must be said whose probabilities the posterior holds. The answer proposed is that they are nobody's until a forecast is issued, and that the forecast is the researcher's own. If that is right, the project should speak of forecasts and their scores wherever it can, and of posteriors only as a means.
+
 ## A candidate thesis {#sec-thesis}
 
 The notes have one claim under them that would carry the rest, and it is offered here for Tyler to rewrite or reject.
@@ -153,7 +177,7 @@ On this reading the three names in the notes have three jobs. Syndicated Monte C
 
 ## What the notes already answer {#sec-answered}
 
-Two of the six questions of @sec-perspective have an answer in the notes. On question 3, the loss that judges an algorithm is the researchers' own loss, utility or scoring function, and choices all along the chain serve it (@sec-notes-forking). On question 4, the cost of computing enters through Type II rationality, held as one possible view. Questions 1, 2, 5 and 6 are untouched.
+Three of the six questions of @sec-perspective have an answer in the notes, and a fourth has a lean. On question 3, the loss that judges an algorithm is the researchers' own loss, utility or scoring function, and choices all along the chain serve it (@sec-notes-forking). On question 4, the cost of computing enters through Type II rationality, which Tyler takes as given for every researcher (@sec-notes-stance). On question 6, the model is tried on and not believed (@sec-notes-stance). On question 5, his sympathy with Good's view that probabilities can change before any data are seen leans toward treating the result of a computation not yet done as something a person may hold probabilities about, though he has not said so. Questions 1 and 2 are untouched.
 
 ## The direct questions {#sec-direct}
 
@@ -193,11 +217,13 @@ Around the whole algorithm, each draw is an experiment bought at a cost, and whe
 - The entry for Menkveld et al. in `biblio.bib` has the year 2024, volume 79, number 3.
 - McElreath's phrase may be "the garden of forking data," used for counting the ways the data could have arisen. The "garden of forking paths" as a problem of workflow is Gelman and Loken's.
 - Tyler gave the journal of Geweke and Durham (2019) as the *Journal of Economic Dynamics and Control*. The entry in `biblio.bib` has the *Journal of Econometrics*, volume 210, number 1.
+- Whether Good's black box theory is as @sec-stance describes it, and whether @Good1962 is where it is set out. The description is from memory.
+- Whether Hill's view of models is as @sec-stance describes it. That too is from memory.
 - Which of Hill's papers states the evaluation game. `biblio.bib` has two candidates [@Hill1990; @HillET1994], and a web search on 2026-12-19 did not find the phrase.
 
 # Six questions about the perspective {#sec-perspective}
 
-*Status: Claude's proposal, 2026-12-19, unconfirmed. It was written before the notes of @sec-notes, which answer two of its questions (@sec-answered).*
+*Status: Claude's proposal, 2026-12-19, unconfirmed. It was written before the notes of @sec-notes, which answer three of its questions (@sec-answered).*
 
 A decision problem has a person who must act, the acts open to them, the unknown quantities on which the consequences depend, the person's probabilities for those quantities, and the utility to them of each consequence [@Wald1950; @BernardoSmith1994]. On the operational subjective view the probabilities are the person's own, and a proper scoring rule is one way to give them meaning [@DeFinetti1937; @DeFinetti2017; @Lad1996; @GneitingRafteryJASA2007].
 
@@ -254,6 +280,7 @@ Read down the last column, the table orders the algorithms by how much the gener
 | Dimension | The question it answers | Examples of values |
 |:-----------|:----------------|:--------------------|
 | Which score is inside | What does the discriminator reward? | Closeness of summaries; the log score; another proper score; a classifier's loss |
+| What it is exact for | Is its shortfall a model that can be named, or unfinished computing? | A model with error; a normal model; another criterion; the prior cut down to a level set; nothing that can be named |
 | What it needs from the model | What must the user be able to compute? | Prior draws; likelihood values; gradients; a simulator only; a one-step-ahead forecast density |
 | What it returns | What reaches the decision? | Independent draws; dependent draws; weighted draws; a density in a parametric family; a point; a number with a statement of its error |
 | Where the final loss enters | Does the decision shape the computation? | Nowhere; afterward, when the output is used; in the construction |
@@ -288,7 +315,7 @@ The candidates by family. Those marked with an asterisk are built in the testbed
 
 | Theme | Sources in `biblio.bib` |
 |:---------------|:--------------------------------|
-| Decision theory and subjective probability | @Wald1950; @DeFinetti1937; @DeFinetti1974; @DeFinetti2017; @Lad1996; @BernardoSmith1994; @Good1983 |
+| Decision theory and subjective probability | @Wald1950; @DeFinetti1937; @DeFinetti1974; @DeFinetti2017; @Lad1996; @BernardoSmith1994; @Good1962; @Good1983 |
 | Scoring rules and utility | @GneitingRafteryJASA2007; @JoseNauWinklerOR2008; @ZellnerJASA1986; @LamoureuxZhangRAPS2024 |
 | Geweke on simulation, prediction and models | @Geweke2005; @Geweke2010; @GewekeMcCauslandAJAE2001; @GewekeAmisanoIJF2010; @GewekeAmisanoJAE2011; @DurhamGeweke2014; @GewekeDurhamJECM2019 |
 | Monte Carlo methods | @RobertCasella2004; @RubinAnnStat1981; @RubinAnnStat1984 |
@@ -298,6 +325,7 @@ The candidates by family. Those marked with an asterisk are built in the testbed
 | Reporting to others | @PoirierJEP1988a; @PoirierJEP1988b |
 | Games, syndicates and sequential analysis | @Wald1949; @WallisJASA1980; @WilsonECTA1968; @DeGroot2005 |
 | Evaluation by prediction | @Hill1990; @HillET1994; @DawidJRSSA1984 |
+| Exact for another model | @Wilkinson2013 |
 | Forking paths | @GelmanLokenAmSci2014; @McElreath2020; @MenkveldJF2024 |
 | Sequential Monte Carlo | @ChopinPapaspiliopoulos2020 |
 | Monte Carlo for sequential decisions | @LongstaffSchwartzRFS2001; @PottersBouchaudSestovicPhysicaA2001; @PottersBouchaudSestovicRisk2001 |
@@ -343,6 +371,12 @@ The sources below were added on 2026-12-19 for the notes of @sec-notes and their
 - Marschak and Radner (1972), *Economic Theory of Teams*, Yale University Press.
 - McFadden (1974), "Conditional Logit Analysis of Qualitative Choice Behavior," in *Frontiers in Econometrics*.
 - Matějka and McKay (2015), "Rational Inattention to Discrete Choices: A New Foundation for the Multinomial Logit Model," *American Economic Review*.
+
+*Provisional probabilities and models with error.*
+
+- Good (1950), *Probability and the Weighing of Evidence*, Griffin. The device of imaginary results, which is a way of trying a prior on.
+- Good (1977), "Dynamic Probability, Computer Chess, and the Measurement of Knowledge," in *Machine Intelligence 8*. Probabilities that change by thought alone.
+- Miller and Dunson (2019), "Robust Bayesian Inference via Coarsening," *Journal of the American Statistical Association*. Conditioning on the data being near the model, done on purpose.
 
 *Workflow.*
 
