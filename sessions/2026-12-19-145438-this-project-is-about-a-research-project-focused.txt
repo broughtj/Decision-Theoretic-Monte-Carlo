@@ -1,0 +1,723 @@
+ ▐▛███▛█   Claude Code v2.1.353
+▝▜██████▀  Fable 5.2 with medium effort · Claude Max
+ ▝▝   ▝▝   ~/Dropbox/Research/Decision Theoretic Monte Carlo
+
+
+❯ This project is about a research project focused on thinking about and        
+  categorizing Monte Carlo Bayesian posterior sampling algorithms and other     
+  numerical approximation algorithms from a consistent decision-theoretic       
+  perspective on foundations. We are in planning mode right now. Our first task 
+  is to write a planning document from which to build. Let's set that up. Look  
+  at recent projects. I want a Quarto document with a justfile workflow.        
+
+  Listed 1 directory, ran 9 shell commands (ctrl+o to expand)
+
+⏺ I've read the project template and the sampler-scoring testbed, and I'm
+  pulling the matching entries from your bibliography before I write the plan,
+  justfile and Quarto config. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Conventions are clear now. Writing the four files: _quarto.yml, justfile,
+  biblio.bib and plan.qmd, then I'll render to check them.
+
+⏺ Write(_quarto.yml)
+  ⎿  Wrote 24 lines to _quarto.yml
+      1 # Planning documents for the project. Every .qmd in this folder t
+        akes its formats
+      2 # and its bibliography from here, and is rendered beside its sour
+        ce: plan.qmd
+      3 # gives plan.html and plan.pdf. Build with `just` (see the justfi
+        le).
+      4 project:
+      5   type: default
+      6 
+      7 bibliography: biblio.bib
+     … +17 lines (ctrl+o to expand)
+
+⏺ Write(justfile)
+  ⎿  Wrote 63 lines to justfile
+       1 # Targets for the project's planning document, plan.qmd, and for
+          any other Quarto
+       2 # note written beside it. The formats and the bibliography are s
+         et once, in
+       3 # _quarto.yml, and the rendered files are written beside the sou
+         rce.
+       4 #
+       5 #   just render             plan.qmd to HTML and PDF
+       6 #   just open               render the HTML and open it
+       7 #   just todo               what is still unwritten
+     … +56 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Write(plan.qmd)
+  ⎿  Wrote 147 lines to plan.qmd
+      1 ---
+      2 title: "Decision-Theoretic Monte Carlo"
+      3 subtitle: "Project plan"
+      4 author: "Tyler J. Brough"
+      5 date: today
+      6 date-format: long
+      7 ---
+      8 
+      9 *Living document, and the one from which the project is built. Ed
+        it `plan.qmd` and render it with `just render`. Each section open
+     … +139 lines (~15 KB) (ctrl+o to expand)
+
+⏺ Update(justfile)
+  ⎿  Added 4 lines, removed 4 lines
+      34  preview:
+      35      quarto preview {{doc}}.qmd --to html
+      36 
+      37 -# List what is still unwritten: the TODO markers               
+      37 +# List what is still unwritten: the paragraphs that begin with 
+         +a bold TODO                                                    
+      38  todo:
+      39 -    @grep -n 'TODO' {{doc}}.qmd || echo "No TODO markers left."
+      39 +    @grep -n '^\*\*TODO' {{doc}}.qmd || echo "No TODO markers l
+         +eft."                                                          
+      40 
+      41 -# List the sections that are still an agent's proposal and not 
+         -yet confirmed                                                  
+      41 +# List the status lines of sections that are still a proposal a
+         +nd not yet confirmed                                           
+      42  unconfirmed:
+      43 -    @grep -n 'unconfirmed' {{doc}}.qmd || echo "Nothing unconfi
+         -rmed."                                                         
+      43 +    @grep -n '^\*Status:.*unconfirmed' {{doc}}.qmd || echo "Not
+         +hing unconfirmed."                                             
+      44 
+      45  # Check that every @citekey resolves in biblio.bib (cross-refer
+          ences such as @sec-x are skipped)
+      46  citecheck:
+
+⏺ Files are written. Now rendering HTML and PDF and running each just recipe to
+  check that the workflow works.
+
+  Read 1 file, ran 3 shell commands (ctrl+o to expand)
+
+⏺ The planning document is set up and renders cleanly to HTML and PDF. Every
+  just recipe ran, and all 30 citations resolve.
+
+  What I based it on
+
+  - research-project-template and MGRM-Revisited: the justfile style, the
+    citecheck recipe, the bibliography key convention and the living-outline
+    format.
+  - scored-bayesian-computation-testbed (yesterday's work): the HTML and xelatex
+    PDF formats, the name=value justfile variable, and the "user" versus "agent
+    proposal, unconfirmed" provenance marks from its handoff notes.
+
+  What is in the folder
+
+  ┌─────────────┬────────────────────────────────────────────────────────────┐
+  │    File     │                         What it is                         │
+  ├─────────────┼────────────────────────────────────────────────────────────┤
+  │ plan.qmd    │ The planning document                                      │
+  ├─────────────┼────────────────────────────────────────────────────────────┤
+  │ justfile    │ render, html, pdf, open, preview, todo, unconfirmed,       │
+  │             │ citecheck, wc, clean; a bare just lists them               │
+  ├─────────────┼────────────────────────────────────────────────────────────┤
+  │ _quarto.yml │ Formats and bibliography, shared by any further note (just │
+  │             │  doc=reading pdf)                                          │
+  ├─────────────┼────────────────────────────────────────────────────────────┤
+  │             │ 30 entries: 25 copied unchanged from the MGRM              │
+  │ biblio.bib  │ bibliography, 5 entered from the reference list of your    │
+  │             │ selection-by-score note                                    │
+  └─────────────┴────────────────────────────────────────────────────────────┘
+
+  How the plan is organized
+
+  Each section opens with a status line saying whose it is. Only two things are
+  marked as yours: your one-sentence statement of the project and the decision
+  to use Quarto with a justfile. The rest is my draft for you to correct:
+
+  - Where it comes from: the testbed's thesis and three of its results, with the
+    numbers taken from your note. I checked them against the note's text, not
+    against rebuilt notebook output.
+  - The perspective: six questions the plan has to settle (whose decision, what
+    the algorithm delivers, under what loss, whether computing cost enters, what
+    kind of uncertainty approximation error is, whether the model is believed).
+  - A classification scheme: six proposed dimensions and ten families of
+    algorithms, with the six the testbed already builds marked.
+  - Reading: the sources in the bibliography by theme, plus twelve further
+    sources listed from memory and flagged as unchecked.
+  - Route, open questions, decisions: a six-step route, three open questions and
+    a decision log.
+
+  Seven bold TODO paragraphs mark what only you can write; just todo lists them
+  and just unconfirmed lists the five sections still waiting on you. The ones
+  that block everything else are the thesis in your own words, your positions on
+  the six questions, and what the project will produce.
+
+  Things I did not do
+
+  - No git repository. The folder is still plain Dropbox, and whether to move it
+    under ~/repositories/research as you did with the testbed is listed as an
+    open question in the plan.
+  - No CLAUDE.md.
+  - No reference checking. The twelve from-memory sources are not in biblio.bib.
+    My one-line descriptions of the cited sources are also from memory, and the
+    plan says so.
+
+  Open the plan with just open, or read the PDF at
+  /Users/tjb/Dropbox/Research/Decision Theoretic Monte Carlo/plan.pdf.
+
+✻ Baked for 6m 4s · done 1:21 PM
+
+❯ Let's continue our discussion. I note a few things:                           
+                                                                                
+  Some Abbreviations:                                                           
+                                                                                
+  - Generative Adversarial Networks (GAN)                                       
+  - Approximate Bayesian Computation (ABC)                                      
+  - Sequential Monte Carlo (SMC)                                                
+  - Markov Chain Monte Carlo (MCMC)                                             
+  - Hamiltonian Monte Carlo (HMC)                                               
+  - Longstaff-Schwartz Least Squares Monte Carlo (LSLS or LSM)                  
+  - Optimal Hedged Monte Carlo (OHMC) -- need to differentiate from HMC above   
+                                                                                
+  Some thoughts:                                                                
+                                                                                
+  - Wald thought of decision theory as a special case of game theory in which   
+  the agent is playing a game against nature.                                   
+  - This project began by noting that ABC algorithms share a basic structure    
+  with GANs.                                                                    
+    - The algorithm can be thought of in game-theoretic terms as a contest      
+  between two agents: 1) the generator, 2) the discriminator                    
+    - In standard ABC algorithms there isn't much learning or sharing. The      
+  discriminator is supposedly learning quite a bit about the posterior          
+  probability space while it works that it never shares back with the           
+  generator. In GANs there is an implicit gradient descent that happens that    
+  gets shared (I think -- I'm no expert).                                       
+    - This made me think of Wald and the story of General Schuyler which lead   
+  to the discovery of the sequential probability ratio test (SPRT).             
+    - Why is there not sequential learning in ABC?                              
+    - GANs are posed as being "adversarial" but at another level they can be    
+  understood as a cooperative game.                                             
+    - In looking for a name for algorithms that fit this structure I have       
+  coined "Syndicated Monte Carlo."                                              
+    - This is a nod to the Bob Wilson paper on syndicates.                      
+    - The syndicate here is somewhat trivial. It is comprised of a team of      
+  human researchers with a utility/loss/proper scoring function defined by      
+  their research goals and the set of computational agents in their algorithms. 
+                                                                                
+    - Preferences are aligned by fiat: the computational agents merely receive  
+  passively their objectives from the human research team.                      
+    - Although ABC algorithms are typically applied to problems in which a      
+  likelihood is untractable or missing that is not necessarily the case here. I 
+  see them as the simplest possible of Monte Carlo algorithms to start from     
+  because the core of the algorithm is simple forward predictive simulation     
+  through Bayes' Rule.                                                          
+    - How can the generator and discriminator agents better cooperate and learn 
+  together on behalf of their human researchers?                                
+  - I believe most Monte Carlo algorithms for Bayesian computation have this    
+  same basic structure comprised of generator(s) and discriminator(s).          
+    - How does this apply to ABC, SMC, and MCMC?                                
+    - Can we classify these various algorithms under this structure? If so we   
+  will have achieved already a major research contribution by unifying these    
+  various algorithms in a decision-theoretic framing.                           
+    - Can we formalize this structure?                                          
+  - Gelman et al and McElreath have referred to problems with common            
+  statistical workflows with the analogy of the "garden of forking paths"       
+    - A consistent Bayesian workflow is one of their answers to the problem.    
+    - Menkveld et al (2025) with 300+ coauthors in the Journal of Finance is    
+  emblematic. But rather than addressing it they come up with a meta theory     
+  they call the "evidence generating process" that sits above the               
+  "data-generating process." I find this absurd!                                
+    - When Jake and I came to the tangle of available posterior samplers in our 
+  efforts to replicate Geweke & Amisano (2011) we found a similar "garden of    
+  forking paths" when it comes to the choice of algorithms for posterior        
+  simulation/approximation.                                                     
+    - Bayesians, who should be more open to the decision-theoretic approach,    
+  have their own branching process that complicates the research workflow when  
+  it comes to these methods.                                                    
+    - We could not find a systematic way of thinking about, comparing, or       
+  choosing amongst them.                                                        
+    - But then we reasoned that that is the role of decision theory - is it     
+  not?!                                                                         
+    - How could we apply a consistent decision-theoretic approach to the        
+  problem?                                                                      
+    - Well a hint is that choices all along the chain should ultimately serve   
+  and suppor the eventual scientific research objective that is characterized   
+  by a loss or utility function or by a proper scoring function.                
+    - When we look at most Monte Carlo methods they are not really              
+  decision-theoretic. They are based upon ad hoc statistical procedures,        
+  analogies to very complicated statistical physics, etc.                       
+    - Synicated Monte Carlo promises to be a unifying                           
+  decision-theoretic/game-theoretic perspective. We hope!                       
+    - One possible view is that some of these issues can be brought together    
+  and understood as part of Syndicated Monte Carlo via I.J. Good's Type II      
+  rationality principle. That too would be an important perspective.            
+  - This leads to something Jake and I have been calling Scored Bayesian        
+  Computation.                                                                  
+    - Think of this as a kind of mechanism design for statistical methods and   
+  supporting algorithms.                                                        
+    - I believe Hamiltonian Monte Carlo is already an example of Scored         
+  Bayesian Computation.                                                         
+    - It uses the log score in its interior algorithm to compute gradients and  
+  guide particles.                                                              
+    - The log score (Hamiltonian) in HMC can be recast as something like random 
+  utility from the microeconomics literature. I think.                          
+    - Perhaps there are other examples that we can begin to think about in this 
+  way.                                                                          
+  - This suggests a formalization of Bruce Hill's "evaluation game" as the      
+  testbed for this effort.                                                      
+                                                                                
+                                                                                
+  These are rapid fire bullet point style thoughts. We are still in planning    
+  mode. Nothing is complete yet. I'm feeling very muddle headed about all of    
+  this (see Hayek's Two Types of Mind). But I am certain that there is          
+  something here worth fleshing out.                                            
+                                                                                
+  - I am not so concerned with (necessarily) coming up with new Monte Carlo     
+  algorithms as I am classifying, unifying, and integrating.                    
+  - We are still in planning mode.                                              
+  - I want to capture these thoughts in the planning document and continue in   
+  deep thinking mode.                                                           
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Your MGRM bibliography already has Wilson, Wallis, Hill, Menkveld, Gelman,
+  McElreath and Longstaff–Schwartz, so I'm pulling those entries and checking a
+  few facts before revising the plan. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Web Search("Wallis "Statistical Research Group" Schuyler Captain sequential
+            analysis Wald Friedman origin ordnance officer")
+  ⎿  Did 1 search in 6s
+
+⏺ Web Search("Bruce M. Hill "evaluation game" Bayesian forecasting predictive
+            scoring")
+  ⎿  Did 1 search in 5s
+
+⏺ Web Search("approximate Bayesian computation generative adversarial networks
+            connection "Adversarial Bayesian Simulation" Wang Rockova; Kaji
+            Manresa Pouliot "adversarial approach to structural estimation";
+            Gutmann "likelihood-free inference via classification"")
+  ⎿  Did 1 search in 5s
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Bibliography is done; I'm now rewriting plan.qmd, adding your notes as their
+  own section along with my reading, a first formalization of the generator and
+  discriminator roles, and a first-pass classification table. · summary
+
+  Read 1 file, ran 2 shell commands, wrote 2 memories (ctrl+o to expand)
+
+⏺ Your notes are in plan.qmd as their own section, "Working notes of
+  2026-12-19", in your words and kept apart from my reading of them. The plan
+  renders cleanly (19 pages) and all 44 citations resolve. What I say about the
+  literature below is from memory unless noted, and the plan flags it the same
+  way.
+
+  The claim I think is underneath your notes
+
+  The textbook Bayesian answer to "which sampler?" is a separation: compute the
+  posterior as accurately as you can, and it then serves every decision and
+  every utility. That holds when the posterior is exact and the model is
+  believed. It fails when computing is costly (Good's Type II rationality) and
+  when the model is one window among several. Then the approximation is itself
+  an act, and its worth depends on the decision it feeds.
+
+  On that reading your three names have three jobs:
+
+  - Syndicated Monte Carlo describes: generators and discriminators working for
+    a principal whose score they are given.
+  - Scored Bayesian Computation prescribes: the score inside the algorithm
+    should be the principal's, or chosen with it in view.
+  - The evaluation game tests: rival algorithms are judged by play, which is
+    also what closes the forking paths.
+
+  This is in the plan as a candidate thesis for you to rewrite or reject.
+
+  Your direct questions
+
+  - Why no sequential learning in ABC? In rejection ABC there is none: the
+    discriminator returns one bit and the rejected draws are discarded. But the
+    later variants (ABC inside MCMC, ABC inside SMC, surrogate methods) each
+    send something back to the generator. So your question becomes the leading
+    axis of the classification: what returns to the generator.
+  - Do GANs share a gradient? Yes. Also, the discriminator is a probability
+    forecaster trained under the log score, and its ideal output is the
+    likelihood ratio, which is what the SPRT accumulates. Your Wald link is
+    exact, not only an analogy.
+  - Is HMC already scored? Yes, but so is every sampler that evaluates a
+    likelihood, because the log-likelihood is the cumulative log score of
+    one-step-ahead forecasts. What sets HMC apart is that the gradient of the
+    score reaches the generator. That gives two axes: which score, and which
+    channel.
+  - Random utility? A posterior proportional to prior times exp(score) has the
+    multinomial logit form, and the same form arises from rational inattention
+    with an entropy cost of information. That is a Type II reading, but it
+    belongs to the target distribution, not to HMC in particular.
+
+  Where I would push back
+
+  - "Syndicate" may be the wrong word for the computational agents. With
+    preferences aligned by fiat they are closer to a Marschak–Radner team: one
+    objective, different information, costly communication. Wilson's question
+    bites at the human level instead: when can one set of draws serve
+    researchers with different utilities? Your testbed already has that case,
+    with investors at three risk aversions served by one selection.
+  - "Generate and test" fits almost any iterative algorithm. A referee will say
+    the structure only renames parts unless it yields a criterion, a design rule
+    or a result.
+  - The ABC–GAN resemblance is already in print, in machine learning, statistics
+    and econometrics. The novelty has to be the decision-theoretic reading and
+    the classification.
+  - "Monte Carlo methods are ad hoc" will be contested. The defender says MCMC
+    converges to the posterior and the posterior serves everyone. The reply is
+    the failed separation, and it needs an argument and an example.
+
+  What else went into the plan
+
+  - Roles: principal, generator, discriminator, channel, aggregator, stopping
+    rule.
+  - First-pass classification: eleven algorithms by generator, signal and what
+    returns to the generator. Read down the last column they order as nothing, a
+    state, a population, a gradient. This is a conjecture to check, not a
+    result.
+  - Abbreviations: your list, with LSM proposed over LSLS and OHMC never
+    shortened.
+  - Decisions table: your stated aim (classify, unify, integrate), the two
+    working names, and ABC as the starting case.
+
+  Facts to check
+
+  - Schuyler: a Navy captain, Garret L. Schuyler, in Wallis's account, not a
+    general. I confirmed this from secondary accounts, not the Wallis article.
+  - Menkveld et al.: your own bibliography has it as 2024, Journal of Finance
+    79(3).
+  - McElreath: his phrase may be "garden of forking data", which is about
+    counting the ways data could arise. The workflow sense is Gelman and
+    Loken's.
+  - Hill's evaluation game: I could not find which paper states it. Your
+    bibliography has two candidates, Hill (1990) and Hill (1994).
+
+  Questions that would move this forward
+
+  1. Does the failed-separation thesis say what you mean, or is the centre
+     somewhere else?
+  2. What are LSM and OHMC doing here: rows in the classification, examples of
+     Monte Carlo already built around a loss, or the motivating applications?
+  3. Which Hill paper has the evaluation game, and how formal is it there?
+  4. Team or syndicate for the computational agents?
+
+  Sources:
+  - QuantEcon: A Problem that Stumped Milton Friedman
+    (https://python.quantecon.org/wald_friedman.html)
+  - Wallis, The Statistical Research Group, 1942–1945
+    (https://www.bohrium.com/paper-details/the-statistical-research-group-1942-1
+    945/813316537225052161-806)
+  - Wang and Ročková, Generative Bayesian Inference with GANs (JMLR)
+    (https://www.jmlr.org/beta/papers/v27/23-0946.html)
+  - Jethava and Dubhashi, Easy High-Dimensional Likelihood-Free Inference
+    (https://arxiv.org/pdf/1711.11139)
+
+✻ Baked for 6m 55s · done 2:06 PM
+
+❯ /export                                                                       
+  ⎿  Conversation exported to /Users/tjb/Dropbox/Research/Decision Theoretic
+     Monte Carlo/2026-12-19-140636-this-project-is-about-a-research-project-focu
+     sed.txt
+
+❯ Move the project to here:                                                     
+  /Users/tjb/repositories/research/Decision-Theoretic-Monte-Carlo               
+                                                                                
+  And start a handoff                                                           
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Skill(handoff-create)  ⎿  Loaded skill
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+⏺ The project now lives in
+  /Users/tjb/repositories/research/Decision-Theoretic-Monte-Carlo and the
+  Dropbox folder is empty. I need four decisions from you before I write the
+  handoff arc. · summary
+
+⏺ Answered Claude's questions:
+  ⎿  · What is the goal of this first handoff arc, and when is it done? → 
+     Planning only (Recommended)
+     · How should we work together in this arc? The four workflows you keep 
+     (agent-implements, user-implements, design-first-tdd, spike) all assume 
+     code is the product, and none has a rule for keeping your words apart from 
+     my proposals inside one document. → New: thinking partner (Recommended)
+     · The destination is a git repository with a GitHub remote and one initial 
+     commit. What may I commit there? I will not push in any case. The handoff 
+     also needs `.scratch/` added to .gitignore. → Sources only (Recommended)
+     · Which of these should a future session treat as settled and not reopen? 
+     Use Other to add anything else that is decided, rejected or out of scope. →
+     "Classify, not invent", Start from ABC, Keep the working names, No 
+     building yet
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Recording your four answers. Committing the plan sources on a planning branch,
+  then creating the handoff arc and its workflow.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The arc's files and checks are written and the checks behave as intended (3
+  true, 2 expectedly false). Now writing the project topic document and
+  start.toml, then recording the first handoff.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Write(~/repositories/research/Decision-Theoretic-Monte-Carlo/.scratch/handoff/
+       planning/log/1/entry.md)
+  ⎿  Wrote 44 lines to ~/repositories/research/Decision-Theoretic-Monte-Car
+     lo/.scratch/handoff/planning/log/1/entry.md
+      1 # Create the planning arc after moving the project into its repos
+        itory
+      2 
+      3 ## What was done
+      4 
+      5 The project was begun, planned for one session and moved, all on
+        2026-12-19.
+      6 
+      7 In `/Users/tjb/Dropbox/Research/Decision Theoretic Monte Carlo` t
+        he agent set up `plan.qmd` with a `justfile`, `_quarto.yml` and `
+     … +38 lines (~5 KB) (ctrl+o to expand)
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The project is moved and the first handoff is recorded. Nothing was pushed.
+
+  The move
+
+  - Where it lives now:
+    /Users/tjb/repositories/research/Decision-Theoretic-Monte-Carlo. Every file
+    went across, including your exported transcript. The Dropbox folder is left
+    empty.
+  - Git: the four source files (plan.qmd, justfile, _quarto.yml, biblio.bib) and
+    .gitignore are committed as "Add the project plan with its Quarto and just
+    workflow". Rendered HTML and PDF, the Quarto cache, root-level .txt
+    transcripts and .scratch/ are ignored.
+  - Branch: I committed on a new branch, planning, not on main. You did not ask
+    for a branch; I made one because I don't commit directly to a default
+    branch. main still holds only the initial commit.
+  - The plan: I removed the open question about moving and added two rows to the
+    Decisions table (the move, and no building until you end planning). It
+    still renders, at 19 pages.
+
+  The handoff arc: planning
+
+  - Done when: the plan has no TODO paragraphs, no sections marked unconfirmed,
+    and you say it is ready to build from. Two checks decide the first two; both
+    are false today, as expected (7 TODOs, 7 unconfirmed status lines).
+  - Workflow: thinking-partner, written for this arc. You agreed to its summary;
+    the details are mine and you have not seen them: the five steps for
+    recording your notes, the bibliography rule, the unit of review.
+  - Settled: your four choices, plus the arc's scope (formalization is a later
+    arc), sources-only commits, and the move.
+  - Tasks: three done, ten open. I derived the open ones from the plan's TODOs
+    and unconfirmed sections, so they are tagged as my proposals, as is the
+    route.
+  - Review list: one item, my reading of your notes, which you have had only as
+    a chat summary.
+  - Next session starts with: the four questions I asked before the move (the
+    candidate thesis, the role of LSM and OHMC, which Hill paper, team or
+    syndicate), or your new notes if you bring those instead.
+
+  Open questions for you (recorded in the arc)
+
+  - Whether to delete the empty Dropbox folder.
+  - When to push planning, and whether to merge it into main.
+  - Whether the repository should have a CLAUDE.md or README.md.
+
+  This session is still attached to the empty Dropbox folder. Start the next one
+  from the repository with /handoff-start; I carried the working-rules memory
+  over to the new location and left a pointer in the old one.
+
+✻ Cogitated for 4m 26s · done 2:34 PM
+
+❯ I want you to comment (in simple terms!) on the thought behind this project.  
+                                                                                
+  Some background: It started when Jake Gunther and I were thinking about       
+  replicating Geweke & Amisano Journal of Applied Econometrics (2011). We       
+  reasoned that if they were to re-implement their models and framework today   
+  in 2026 (it was 2024 at the time we first started) that they would use a      
+  different posterior sampling strategy -- perhaps the SABL algorithm of Geweke 
+  & Durham JEDC (2019). But who knows? Perhaps they would use some variant of   
+  HMC? How is one to decide these things? This lead us to think about the       
+  garden of forking paths problem of posterior sampling/approximation           
+  algorithms along these same lines. Was there a more systematic way of         
+  navigating the maze of available methods? I had also just read Frazier et al  
+  on Approximate Bayesian Forecasting (ABF) and was intrigued by ABC etc.       
+                                                                                
+  I think there is something here even if I am getting technical details wrong  
+  (which I certainly am!).                                                      
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Yes, I think there is something here, and the core of it does not depend on
+  the technical details you are worried about.
+
+  The thought, plainly
+
+  Choosing how to compute is a decision. Bayesians already have a theory of how
+  to make decisions: judge each option by what it does to the thing you care
+  about, less what it costs. So the choice of a sampler should be made that way,
+  and today it mostly is not.
+
+  Samplers are usually compared on their own terms: how close they get to the
+  posterior, or how many effective draws they give per minute. Those measure a
+  step along the way, not the destination.
+
+  Your starting question already contains the answer
+
+  Geweke and Amisano judge their models by how well they forecast. So the way to
+  choose between SABL and HMC for their paper is the paper's own test: which
+  gives better forecasts for the computing it uses. You do not need a new
+  criterion; you need to apply theirs one level down.
+
+  Frazier et al. matter because they show the crack in the usual advice. "Get
+  the posterior right first and everything follows" is true only if computing is
+  free and the model is right. Neither holds. They found that a rough posterior
+  can forecast nearly as well as an exact one, and your testbed's first results
+  point the same way.
+
+  Two forms of the idea
+
+  - The modest form: a sampler should be judged by the purpose it serves and by
+    its cost. This holds up even if every analogy in your notes (GANs,
+    syndicates, random utility) turns out wrong in detail.
+  - The ambitious form: the known algorithms share one
+    generator-and-discriminator structure and can all be classified under it.
+    This is the bigger prize and also where the risk is, because it could turn
+    out to be only a new set of names.
+
+  I would keep these apart, so that the second cannot sink the first.
+
+  Two cautions
+
+  - The answer may often be "it hardly matters." If any reasonable sampler gives
+    the same forecasts, the finding is "use the cheapest." That is still worth
+    knowing, and it is not what most people assume.
+  - Judging by forecasts takes a lot of data. A hundred days did not settle your
+    testbed's comparisons. Nobody can rerun the contest for every new problem,
+    so what the project can realistically offer is guidance with reasons behind
+    it. That is why your aim of classifying, not inventing, is the right one.
+
+  What I recorded
+
+  - Your background is in the plan in your words, under a new "How it began"
+    heading, with Jake Gunther's name.
+  - The plain statement above is in the plan as my proposal, unconfirmed.
+  - SABL and ABF are added to the abbreviations table.
+  - One fact to check: you gave Geweke and Durham (2019) as JEDC, but your own
+    bibliography has it in the Journal of Econometrics, 210(1).
+
+  It is committed on planning as "Record how the project began and state the
+  thought in plain terms"; nothing is pushed.
+
+✻ Baked for 1m 11s · done 2:41 PM
+
+❯ /export                                                                       
+  ⎿  Conversation exported to /Users/tjb/Dropbox/Research/Decision Theoretic
+     Monte Carlo/2026-12-19-144408-this-project-is-about-a-research-project-focu
+     sed.txt
+
+❯ Some notes:                                                                   
+                                                                                
+  - I am rather convinced by the de Finetti approach to probability and         
+  statistics and consider myself a committed subjectivist.                      
+  - I am also rather sympathetic to Good's practical bent that explicitly       
+  recognizes the cost of calculating and that probabilities can change before   
+  seeing any data. He calls it Type II rationality. I think every researcher or 
+  research team takes this (at least implicitly) as a given.                    
+  - I am also attracted to the Wilkinson (2013) point that ABC is exact for the 
+  wrong model. I am no so pure a de Finettian that I think that people have to  
+  _really_ believe their models. I think they only really kind of "try them     
+  on" for an experiment. I think people are (reasonably) more non-committal     
+  about such things. Perhaps this is Good again and his "black box theory."     
+  - How does the Wilkinson point relate to Good Type II rationality?            
+  - I really am attacted to Hill's constructivist and practical orientation and 
+  am drawn to the "evaluation game" framework for testing these things for      
+  practical research problems.                                                  
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Your notes and my reading of them are in the plan and it renders. Committing
+  now.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Your position holds together, and I think it can be said in one line: de 
+  Finetti for what you assert, Good for how you get there, Hill for how you test
+  it. What I say about Good's black box theory and Hill's view of models is
+  from memory and flagged to check.
+
+  Trying a model on is not a departure from de Finetti
+
+  For de Finetti the parameter and the likelihood are scaffolding. What a person
+  actually asserts is a prevision for things that can be observed. A model you
+  "try on" is a way of arriving at a forecast; the forecast is what you assert
+  and what gets scored. So you owe coherence to the forecast, not to the model.
+
+  As I recall Good's black box theory, it says much the same: you feed rough
+  judgments into the box, read further judgments out, and revise the inputs when
+  you dislike the outputs. Trying a model on is feeding it to the box.
+
+  How Wilkinson relates to Type II rationality
+
+  The ABC tolerance looks like a concession to cost: you accept near misses
+  because exact matches never come. That is a Type II compromise. Wilkinson
+  re-reads the same tolerance as a belief: "my simulator is off by about this
+  much." So his point turns a compromise made for cost into an exact analysis of
+  a different model.
+
+  Three things follow:
+
+  1. The move is general, but has limits. Some approximations are exact for
+     something you can name: ABC for a model with error, Laplace for a normal
+     model, selection by score for the prior cut down to a level set. Others are
+     exact for nothing, only unfinished, like a Markov chain stopped early. I
+     added "what is it exact for?" as a dimension of the classification.
+  2. It separates belief from budget. If the tolerance your budget forces is
+     about the error you believe in, you lose nothing. If the budget forces a
+     larger one, the difference is the real cost of limited computing, and the
+     evaluation game can measure it.
+  3. It only consoles if the other model is one you would try on. In your
+     testbed it was the summaries, not the tolerance, that put ABC far from the
+     posterior. Read Wilkinson's way, that is the exact answer of someone who
+     saw only the summaries. That person is less informed, which is different
+     from doubting the model.
+
+  The common root: both deny there is one right posterior to hit. Put together,
+  the menu of samplers is a menu of models you can afford, choosing among them
+  is the Type II decision, and Hill's game is where it gets settled. That gives
+  your testbed's rule, "a reference posterior is never the verdict", a reason
+  behind it.
+
+  One tension to keep in view
+
+  If nobody quite believes the model, whose probabilities does the posterior
+  hold? My proposed answer: nobody's, until a forecast is issued, and the
+  forecast is yours. If that is right, the project should talk about forecasts
+  and their scores wherever it can, and about posteriors only as a means.
+
+  What changed in the plan
+
+  - Your notes are under "Where I stand", in your words.
+  - My reading is under "The stance: three authors, three jobs", marked
+    unconfirmed.
+  - The six questions: I now read your notes as answering three of them (the
+    loss is the researchers' own, Type II is given, the model is tried on) and
+    leaning on a fourth.
+  - Bibliography: Wilkinson (2013) and Good (1962) copied in from your MGRM
+    file.
+
+  This is committed on planning as "Record Tyler's stance and relate Wilkinson's
+  point to Type II rationality"; I did not update the handoff arc for this
+  turn.
+
+  Your latest /export landed in the old Dropbox folder, because this session is
+  still attached to it. I left it there.
+
+✻ Cooked for 1m 51s · done 2:50 PM
