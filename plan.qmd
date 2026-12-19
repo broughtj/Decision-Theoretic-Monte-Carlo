@@ -1,0 +1,375 @@
+---
+title: "Decision-Theoretic Monte Carlo"
+subtitle: "Project plan"
+author: "Tyler J. Brough"
+date: today
+date-format: long
+---
+
+*Living document, and the one from which the project is built. Edit `plan.qmd` and render it with `just render`. Each section opens with a status line that says whose it is. "Tyler" marks what Tyler has stated or confirmed, with the date. "Claude's proposal, unconfirmed" marks a draft that Tyler has not accepted: something to rewrite or strike, and no commitment. A paragraph that begins with the word TODO in bold says what is still to be written. `just todo` lists those paragraphs and `just unconfirmed` lists the sections still waiting for a decision.*
+
+# The project in one paragraph {#sec-project}
+
+*Status: Tyler, 2026-12-19.*
+
+The project is to think about and to categorize Monte Carlo algorithms for sampling from a Bayesian posterior, and other algorithms of numerical approximation, from one consistent decision-theoretic perspective on foundations.
+
+The aim is to classify, to unify and to integrate. New Monte Carlo algorithms are not the aim, though some may come of it.
+
+**TODO.** The thesis in five or six sentences, in Tyler's words: what the perspective is, what it says about these algorithms that the usual account does not, and what a reader could do differently after reading it. A candidate to rewrite is in @sec-thesis.
+
+# Abbreviations {#sec-abbreviations}
+
+*Status: the list is Tyler's, 2026-12-19. The two notes under it are Claude's proposal, unconfirmed.*
+
+| Abbreviation | Meaning |
+|:-------|:--------------------------------------------|
+| ABC | Approximate Bayesian computation |
+| GAN | Generative adversarial network |
+| HMC | Hamiltonian Monte Carlo |
+| LSM | The least-squares Monte Carlo of Longstaff and Schwartz |
+| MCMC | Markov chain Monte Carlo |
+| OHMC | Optimal hedged Monte Carlo |
+| SMC | Sequential Monte Carlo |
+| SPRT | Sequential probability ratio test |
+
+- LSM and not LSLS, since LSM is the abbreviation Longstaff and Schwartz use [@LongstaffSchwartzRFS2001].
+- OHMC is never shortened, and where it and HMC appear in one passage both are written out at first use. If "Syndicated Monte Carlo" and "Scored Bayesian Computation" are ever abbreviated they collide with SMC and with each other, so they are written in full.
+
+# Where the project comes from {#sec-origin}
+
+*Status: the first paragraph is Tyler's, 2026-12-19. The account of the testbed is taken from that project's records as they stood on 2026-12-19. The last paragraph is Claude's proposal, unconfirmed.*
+
+The project has two sources, both set out in @sec-notes. The first is the observation that ABC algorithms share a basic structure with GANs. The second is the tangle of posterior samplers that Tyler and Jake met in replicating Geweke and Amisano [-@GewekeAmisanoJAE2011], with no systematic way to compare them or to choose among them.
+
+The replication became the sampler-comparison testbed. It compares ways of producing draws of a model's parameters when the goal is one-step-ahead forecasts judged by proper scoring rules. Its thesis, stated on 2026-12-18, is that if scoring prediction is the motivation, estimating the parameters is an intermediate step that may or may not matter much, and that thinking this way leads to somewhat surprising guidance for choosing a posterior sampler. A sampler is judged there by the realized scores of its forecasts beside its computing time. A reference posterior is never the verdict.
+
+The testbed has notebooks for AR(1), MA(2) and GARCH(1,1) models. For the GARCH model of S&P 500 returns it has importance sampling, Metropolis, Hamiltonian Monte Carlo, ABC with and without regression adjustment, and a sampler of its own, selection by score, which keeps the prior draws whose own forecasts scored best on the sample. Three of its results bear on this project. All are provisional, since they rest on 100 forecast days.
+
+- The ABC draws are far from the posterior (a Kolmogorov–Smirnov distance of 0.91 from an importance sample), and neither the weights nor the tolerance moves them. The summaries are the constraint.
+- The best 1 percent of prior draws ranked by likelihood are not the posterior. They are wider. On the 99 days other than 19 October 1987 their forecasts cannot be told from the posterior's.
+- The scoring rule that selects the draws need not be the rule that evaluates the forecasts. Selecting at a risk aversion of $\gamma^* = 2$ gained 21 log points on the day of the crash and gave up about 70 thousandths of a log point on each other day.
+
+| What | Where |
+|:-----------------|:------------------------------------------------------|
+| The testbed | `~/repositories/research/scored-bayesian-computation-testbed` |
+| Its note on selection by score | `notes/selection-by-score.qmd` in the testbed |
+| Its findings so far, with dates | `.scratch/handoff/findings-selection.md` in the testbed |
+
+The testbed is one case of a general question, worked by computation. This project is to supply the foundations and the classification, and the testbed is to supply its evidence and its worked examples. Tyler's note in @sec-notes-game, that a formalized evaluation game is the testbed for this effort, points the same way. Whether the existing repository is that testbed is still to be said.
+
+# Working notes of 2026-12-19 {#sec-notes}
+
+*Status: Tyler, 2026-12-19. These are rapid notes in his words, edited only into sentences, with citations added by Claude. Nothing in them is settled. Claude's reading of them is kept apart, in @sec-response.*
+
+## Decision theory as a game against nature {#sec-notes-wald}
+
+Wald thought of decision theory as a special case of game theory, in which the agent plays a game against nature [@Wald1949; @Wald1950].
+
+## ABC and GANs {#sec-notes-gan}
+
+This project began by noting that ABC algorithms share a basic structure with GANs.
+
+- The algorithm can be thought of in game-theoretic terms as a contest between two agents, the generator and the discriminator.
+- In standard ABC algorithms there is not much learning or sharing. The discriminator is supposedly learning quite a bit about the posterior probability space while it works, and it never shares that back with the generator. In GANs there is an implicit gradient descent that gets shared (I think; I am no expert).
+- This made me think of Wald and the story of Schuyler, which led to the discovery of the sequential probability ratio test [@WallisJASA1980].
+- Why is there not sequential learning in ABC?
+- GANs are posed as "adversarial," but at another level they can be understood as a cooperative game.
+
+## Syndicated Monte Carlo {#sec-notes-syndicate}
+
+- In looking for a name for algorithms that fit this structure I have coined "Syndicated Monte Carlo." It is a nod to Wilson's paper on syndicates [@WilsonECTA1968].
+- The syndicate here is somewhat trivial. It comprises a team of human researchers, with a utility, a loss or a proper scoring function defined by their research goals, and the set of computational agents in their algorithms.
+- Preferences are aligned by fiat: the computational agents passively receive their objectives from the human research team.
+- ABC algorithms are typically applied to problems in which a likelihood is intractable or missing. That is not necessarily the case here. I see them as the simplest possible Monte Carlo algorithms to start from, because the core of the algorithm is simple forward predictive simulation through Bayes' rule.
+- How can the generator and discriminator agents better cooperate and learn together on behalf of their human researchers?
+
+## The same structure in other algorithms {#sec-notes-structure}
+
+I believe most Monte Carlo algorithms for Bayesian computation have this same basic structure of generators and discriminators.
+
+- How does this apply to ABC, SMC and MCMC?
+- Can we classify these algorithms under this structure? If so we will already have made a major research contribution, by unifying them in a decision-theoretic framing.
+- Can we formalize this structure?
+
+## The garden of forking paths {#sec-notes-forking}
+
+- Gelman and coauthors, and McElreath, have described the problems of common statistical workflows by the analogy of the "garden of forking paths" [@GelmanLokenAmSci2014; @McElreath2020]. A consistent Bayesian workflow is one of their answers to the problem.
+- Menkveld and more than 300 coauthors, in the *Journal of Finance*, are emblematic [@MenkveldJF2024]. Rather than addressing the problem they come up with a meta-theory, which they call the "evidence-generating process," that sits above the data-generating process. I find this absurd.
+- When Jake and I came to the tangle of available posterior samplers in our efforts to replicate Geweke and Amisano [-@GewekeAmisanoJAE2011], we found a similar garden of forking paths in the choice of algorithms for posterior simulation and approximation.
+- Bayesians, who should be more open to the decision-theoretic approach, have their own branching process that complicates the research workflow when it comes to these methods.
+- We could not find a systematic way of thinking about them, comparing them or choosing among them.
+- But then we reasoned that this is the role of decision theory, is it not?
+- How could we apply a consistent decision-theoretic approach to the problem? A hint is that choices all along the chain should ultimately serve and support the eventual scientific research objective, which is characterized by a loss or utility function or by a proper scoring function.
+- When we look at most Monte Carlo methods, they are not really decision-theoretic. They are based on ad hoc statistical procedures, on analogies to very complicated statistical physics, and so on.
+- Syndicated Monte Carlo promises to be a unifying decision-theoretic and game-theoretic perspective. We hope.
+- One possible view is that some of these issues can be brought together and understood as part of Syndicated Monte Carlo through I. J. Good's Type II rationality principle [@Good1983]. That too would be an important perspective.
+
+## Scored Bayesian Computation {#sec-notes-scored}
+
+This leads to something Jake and I have been calling Scored Bayesian Computation.
+
+- Think of it as a kind of mechanism design for statistical methods and their supporting algorithms.
+- I believe Hamiltonian Monte Carlo is already an example of Scored Bayesian Computation.
+- It uses the log score in its interior algorithm to compute gradients and to guide particles.
+- The log score (the Hamiltonian) in HMC can be recast as something like random utility from the microeconomics literature. I think.
+- Perhaps there are other examples that we can begin to think about in this way.
+
+## The evaluation game {#sec-notes-game}
+
+This suggests a formalization of Bruce Hill's "evaluation game" as the testbed for this effort.
+
+# Claude's reading of the notes {#sec-response}
+
+*Status: Claude's proposal, 2026-12-19, unconfirmed. Where it leans on the literature it is from memory unless a source in `biblio.bib` is cited, and the sources named without a citation are listed in @sec-reading to be checked.*
+
+## A candidate thesis {#sec-thesis}
+
+The notes have one claim under them that would carry the rest, and it is offered here for Tyler to rewrite or reject.
+
+The textbook Bayesian answer to the choice of a sampler is a separation. Compute the posterior once, as accurately as can be done, and it serves every decision and every utility afterward. The separation holds when the posterior is computed exactly and the model is believed. It fails when computing is costly, which is Good's Type II rationality, and when the model is one window among several. The approximation is then itself an act, and what it is worth depends on the decision it feeds.
+
+On this reading the three names in the notes have three jobs. Syndicated Monte Carlo is the description: posterior computation as generators and discriminators working for a principal whose scoring rule they are given. Scored Bayesian Computation is the rule of design: the score inside the algorithm should be the principal's score, or be chosen with it in view. The evaluation game is the test: rival algorithms are judged by play, and that is how the forking paths among them are closed.
+
+## What the notes already answer {#sec-answered}
+
+Two of the six questions of @sec-perspective have an answer in the notes. On question 3, the loss that judges an algorithm is the researchers' own loss, utility or scoring function, and choices all along the chain serve it (@sec-notes-forking). On question 4, the cost of computing enters through Type II rationality, held as one possible view. Questions 1, 2, 5 and 6 are untouched.
+
+## The direct questions {#sec-direct}
+
+**Why is there not sequential learning in ABC?** In ABC by rejection there is none. The generator is the prior, the discriminator returns one bit, and the rejected draws are thrown away with their distances. The later forms of ABC can each be read as a way of sending something back. Regression adjustment uses the summaries of the kept draws after the fact. ABC inside a Markov chain proposes from the last accepted draw. ABC inside sequential Monte Carlo proposes from the last kept population at a tolerance that shrinks. The methods that fit a surrogate to every simulation, synthetic likelihood, Bayesian optimization for likelihood-free inference and sequential neural posterior estimation among them, use the rejected draws too. So the question turns into the leading dimension of the classification in @sec-scheme: what returns to the generator. Read this way, the history of ABC is the history of opening that channel.
+
+**Is a gradient shared in a GAN?** Yes. The generator's parameters are moved by the gradient of the discriminator's output, passed back through the discriminator. Two further facts bear on the project. The discriminator is itself a probability forecaster, of whether a candidate is real or simulated, trained under the log score, and other proper scoring rules for that forecast give other divergences between the data and the simulation. And its ideal output is the likelihood ratio of data to simulation, which is the quantity Wald's test accumulates. The link the notes draw from GANs to the SPRT is therefore exact and not only an analogy.
+
+**Is HMC already scored?** The potential energy in HMC is minus the logarithm of the prior times the likelihood. When the likelihood is factored into one-step-ahead forecast densities, its logarithm is the cumulative log score of the forecasts that a parameter value makes [@DawidJRSSA1984], the criterion $Q(\theta)$ at $\gamma^* = 1$ of the testbed's note. So HMC is scored by the log score. But so is every sampler that evaluates the likelihood, Metropolis and importance sampling included. What sets HMC apart is the channel: the gradient of the score reaches the generator at every step. That gives two dimensions and not one, which score and which channel. Scoring by another rule means replacing the likelihood by the exponential of that score, which is the posterior built on a loss [@BissiriHolmesWalkerJRSSB2016], and HMC on that target would be scored in the wider sense.
+
+**Is the log score a random utility?** A density proportional to the prior times $\exp Q(\theta)$ has the form of the multinomial logit choice probability for an alternative $\theta$ with utility $Q(\theta)$ and extreme-value noise (McFadden). The same form is the optimal choice rule of an agent who pays an entropy cost for information (Matějka and McKay), and it solves the problem of minimizing expected loss plus the divergence from the prior (Zellner; Bissiri, Holmes and Walker). The reading by a cost of information is a Type II reading. The connection belongs to the target and not to HMC in particular. The temperature is the scale of the noise, and it is the weight $w$ in $\exp(w\,Q)$ that the testbed's note proposes to tune.
+
+**Adversarial or cooperative?** The contest is a device. In Wald the opponent is a fiction that yields the minimax rule. In a GAN the discriminator's inner maximization computes a divergence, and the generator minimizes it, so the discriminator is the estimator of the generator's loss. Both players work for the designer.
+
+## Where the syndicate is not trivial {#sec-syndicate}
+
+Wilson's syndicate has members with different beliefs and different tolerances for risk who make a common decision and share its payoff, and he asks when such a group behaves as one expected-utility maximizer would [@WilsonECTA1968]. With preferences aligned by fiat and no payoff to share, the computational agents are nearer to a team in the sense of Marschak and Radner: one objective, different information, and communication that costs something. What the discriminator should tell the generator is a team question.
+
+Wilson's own question returns at the human level. Coauthors and readers have different priors and different utilities. When can one set of draws serve all of them? The classical answer is that the exact posterior serves everyone. Under costly computation it may not, and the testbed already has the case: investors with risk aversion 1/2, 1 and 2, served by draws selected at a single $\gamma^*$. That is where the name would earn its keep.
+
+## Wald's sequential analysis enters twice {#sec-sequential}
+
+Inside the discriminator, a candidate's score accumulates over the observations, and a candidate that has fallen far enough behind could be dropped before the sample is exhausted. That is a sequential test on the candidate. Versions of it exist: early rejection in ABC, a Metropolis acceptance decided by a sequential test on part of the data, and sequential Monte Carlo that adds one observation at a time and reweights each particle by its one-step-ahead forecast density of the new observation, which is its increment of log score [@ChopinPapaspiliopoulos2020; @DurhamGeweke2014].
+
+Around the whole algorithm, each draw is an experiment bought at a cost, and when to stop is Wald's sequential decision problem [@DeGroot2005]. This is where Type II rationality becomes something that can be computed.
+
+## Objections to anticipate {#sec-objections}
+
+1. **Everything is generate and test.** Any iterative algorithm proposes and evaluates, so the structure must do work beyond naming parts. Three things it might do: supply a criterion (an algorithm that discards evaluations it has paid for owes a reason, which joins O'Hagan's objection to Monte Carlo); supply a rule of design (the inner score derived from the principal's); or support a result, such as the conditions under which the separation of @sec-thesis holds.
+2. **The resemblance of ABC to GANs is in print.** It appears in machine learning, in statistics and in econometrics (@sec-reading). What is new would have to be the decision-theoretic reading and the classification, and the resemblance itself cannot be claimed.
+3. **Monte Carlo methods are not ad hoc.** A defender will say that MCMC is justified by convergence to the posterior and that the posterior serves every utility. The reply is the failure of the separation, and it needs an argument and an example. The testbed is where the examples come from.
+4. **There is no mechanism to design.** Agents that are programmed to obey have no private interest, so nothing needs to be made incentive-compatible. The incentives are the researchers', and they are the forking paths. A scoring rule and an evaluation game declared before the comparison are a mechanism for them. It follows that the choice among samplers must itself be made from past scores and judged on later ones, as the testbed's arc requires, or it is one more fork.
+5. **LSM and OHMC are not posterior samplers.** Their place in the project is an open question (@sec-open).
+
+## Points of fact to check {#sec-facts}
+
+- In Wallis's account Schuyler was a captain in the Navy, Garret L. Schuyler [@WallisJASA1980]. Checked on 2026-12-19 against secondary accounts found by a web search, and not against the article.
+- The entry for Menkveld et al. in `biblio.bib` has the year 2024, volume 79, number 3.
+- McElreath's phrase may be "the garden of forking data," used for counting the ways the data could have arisen. The "garden of forking paths" as a problem of workflow is Gelman and Loken's.
+- Which of Hill's papers states the evaluation game. `biblio.bib` has two candidates [@Hill1990; @HillET1994], and a web search on 2026-12-19 did not find the phrase.
+
+# Six questions about the perspective {#sec-perspective}
+
+*Status: Claude's proposal, 2026-12-19, unconfirmed. It was written before the notes of @sec-notes, which answer two of its questions (@sec-answered).*
+
+A decision problem has a person who must act, the acts open to them, the unknown quantities on which the consequences depend, the person's probabilities for those quantities, and the utility to them of each consequence [@Wald1950; @BernardoSmith1994]. On the operational subjective view the probabilities are the person's own, and a proper scoring rule is one way to give them meaning [@DeFinetti1937; @DeFinetti2017; @Lad1996; @GneitingRafteryJASA2007].
+
+The starting point proposed here is that an algorithm of numerical approximation is itself an act chosen under uncertainty. The quantity it approximates, whether a posterior expectation, a predictive density or the best act, is fixed by what the person has already asserted, yet it is unknown to them until it is computed. Six questions follow. The plan is settled when each is answered or set aside.
+
+1. **Whose decision is it, and what is the final act?** A forecaster who issues a density, an investor who chooses a portfolio, and a researcher who reports to readers with other priors and other utilities are three different problems. The third is the "window" of the MGRM outline [@PoirierJEP1988a; @PoirierJEP1988b].
+2. **What does the algorithm deliver to that act?** The posterior is seldom the final object. What reaches the decision is an expectation, a predictive density, or the act itself. Geweke's posterior simulators are already organized this way, around a vector of interest and a function of it whose expectation is wanted [@Geweke2005].
+3. **Under what loss is the algorithm judged?** Each family brings its own customary criterion: the variance of an estimate, relative numerical efficiency, effective sample size, a divergence from the posterior, a distance between summaries, a convergence diagnostic. A consistent perspective would express each of them as the expected loss in the final act, or replace it with that. The loss need not be quadratic [@ZellnerJASA1986], and the family of scores indexed by risk aversion in the testbed is one way to vary it [@JoseNauWinklerOR2008].
+4. **Does the cost of computing enter the utility?** Computing time is a consequence like any other, and Good's Type II rationality counts the cost of thinking [@Good1983]. The testbed reports time beside the scores and does not combine them.
+5. **What kind of uncertainty is approximation error?** A numerical standard error from a central limit theorem is a statement about repeated runs of the algorithm, which is sampling theory. Probabilistic numerics instead gives the unknown numerical quantity a probability distribution of the person's own [@HennigOsborneKerstingCUP2022]. Must a consistent subjectivist take the second view, and is the use of random numbers then defensible at all? This may be the question on which "consistent" turns.
+6. **Is the model believed?** If the model is not taken to be true, the posterior loses its privileged place, and updates built on a loss in place of the likelihood become contestants beside it [@BissiriHolmesWalkerJRSSB2016; @LoaizaMayaMartinFrazierJAE2021]. Geweke's distinction between complete and incomplete models may be the frame for this [@Geweke2010].
+
+**TODO.** Tyler to strike, reorder or rewrite the six questions, and then to state a position on each one that is kept.
+
+# A scheme for classifying the algorithms {#sec-scheme}
+
+*Status: Claude's proposal, 2026-12-19, unconfirmed. It is a first answer to the two questions of @sec-notes-structure, whether the structure can be formalized and whether the algorithms can be classified under it.*
+
+## The roles {#sec-roles}
+
+| Role | What it does |
+|:-------------|:--------------------------------------------------|
+| Principal | The researchers. They hold the final act, the scoring rule or utility that judges it, and the budget for computing. |
+| Generator | Proposes candidates: parameter values, simulated data, forecasts. |
+| Discriminator | Evaluates a candidate against the data and returns a signal. |
+| Channel | What part of the signals returns to the generator, and when. |
+| Aggregator | Turns the candidates and their signals into what is delivered to the final act. |
+| Stopping rule | Says when computing ends. |
+
+A formal statement would make the algorithm a sequential decision problem for a team: at each step the generator's proposal is a function of the messages it has received, the discriminator's signal is a function of the candidate and the data, and the stopping rule and the aggregator are chosen with the others to maximize the principal's expected score net of the cost of computing.
+
+## A first classification {#sec-first}
+
+The rows marked with an asterisk are built in the testbed. The others are filled in from memory and are to be checked.
+
+| Algorithm | Generator | The discriminator's signal | What returns to the generator |
+|:-------------|:---------------|:-------------------|:-----------------|
+| ABC by rejection\* | The prior, then the simulator | One bit: whether the simulated summaries are within the tolerance | Nothing |
+| ABC with regression adjustment\* | The same | The bit, and the summaries of the kept draws | Nothing. The kept draws are moved afterward |
+| Selection by score\* | The prior | The rank of the draw's cumulative score | Nothing |
+| Importance sampling\* | A fixed proposal | A weight | Nothing |
+| Adaptive importance sampling | A proposal refitted between rounds | A weight | Moments of the weighted draws |
+| Metropolis–Hastings\* | A step from the incumbent draw | One bit, from the ratio of the challenger's density to the incumbent's | The incumbent |
+| Hamiltonian Monte Carlo\* | A trajectory from the incumbent | The gradient of the log density along the trajectory, then one bit | The gradient at every step, and the incumbent |
+| Sequential Monte Carlo | A population, resampled and moved | A weight for each particle at each stage | The surviving population and the scale of its moves |
+| ABC in sequential Monte Carlo | Perturbed draws from the last kept population | One bit, at a tolerance that shrinks | The kept population |
+| Variational inference | A density in a parametric family | A lower bound on the log marginal likelihood | The gradient of the bound |
+| GAN | A neural network fed with noise | A classifier's probability that the candidate is real | The gradient of that probability |
+
+Read down the last column, the table orders the algorithms by how much the generator learns: nothing, a state, a population, a gradient.
+
+## Further dimensions {#sec-dimensions}
+
+| Dimension | The question it answers | Examples of values |
+|:-----------|:----------------|:--------------------|
+| Which score is inside | What does the discriminator reward? | Closeness of summaries; the log score; another proper score; a classifier's loss |
+| What it needs from the model | What must the user be able to compute? | Prior draws; likelihood values; gradients; a simulator only; a one-step-ahead forecast density |
+| What it returns | What reaches the decision? | Independent draws; dependent draws; weighted draws; a density in a parametric family; a point; a number with a statement of its error |
+| Where the final loss enters | Does the decision shape the computation? | Nowhere; afterward, when the output is used; in the construction |
+| What is thrown away | Which paid-for evaluations do not reach the output? | Rejected draws; the distances of kept draws; the path of a trajectory; nothing |
+| What is known about its error | In what sense is the error quantified? | A limit theorem in the number of draws; a bound; a probability distribution for the answer; nothing |
+| Cost | What does it use up? | Model evaluations; time; what can run in parallel; the user's effort in tuning |
+
+## The candidate algorithms {#sec-families}
+
+The candidates by family. Those marked with an asterisk are built in the testbed.
+
+- **Exact sampling.** Direct sampling in conjugate models; acceptance sampling.
+- **Importance sampling.** Importance sampling\*; sampling importance resampling; the sequentially adaptive samplers of Durham and Geweke [@DurhamGeweke2014; @GewekeDurhamJECM2019].
+- **Markov chain Monte Carlo.** The Gibbs sampler; Metropolis–Hastings\*; Hamiltonian Monte Carlo\* [@RobertCasella2004].
+- **Sequential Monte Carlo.** Particle filters and their use inside other samplers [@ChopinPapaspiliopoulos2020].
+- **Simulation without a likelihood.** ABC by rejection\*; ABC with regression adjustment\*; ABC inside MCMC and SMC; synthetic likelihood [@RubinAnnStat1984; @BeaumontAREES2010; @SissonFanBeaumont2020; @FrazierManeesoonthornMartinMcCabeIJF2019].
+- **Selection or weighting by a score.** Selection by score\*; posteriors built on a loss [@BissiriHolmesWalkerJRSSB2016; @LoaizaMayaMartinFrazierJAE2021; @PacchiardiKhooDuttaEJS2024].
+- **Adversarial training.** GANs, and the samplers for likelihood-free inference built on them.
+- **Resampling.** The Bayesian bootstrap [@RubinAnnStat1981].
+- **Deterministic approximation of the posterior.** The Laplace approximation; variational inference; expectation propagation; integrated nested Laplace approximation.
+- **Quadrature.** Gaussian rules; quasi-Monte Carlo; Bayesian quadrature.
+- **Optimization as the limiting case.** The posterior mode, and forecasts that plug in a point estimate.
+- **Monte Carlo for sequential decisions.** LSM and OHMC [@LongstaffSchwartzRFS2001; @PottersBouchaudSestovicPhysicaA2001; @PottersBouchaudSestovicRisk2001].
+
+**TODO.** Which families are in scope. In particular, how far "other algorithms of numerical approximation" reaches: only the methods that stand in for a posterior, or also Monte Carlo for sequential decisions and the general numerical tasks that probabilistic numerics treats, such as optimization, linear algebra and differential equations.
+
+**TODO.** Whether the roles and the dimensions are the right ones, tried first on ABC by rejection, which Tyler takes as the simplest case, and then on the other five algorithms the testbed already has.
+
+# Reading {#sec-reading}
+
+*Status: Claude's proposal, 2026-12-19, unconfirmed. The entries cited by key are in `biblio.bib`, and were copied there from Tyler's other projects. What is said here about each source is from memory and should be confirmed against the source.*
+
+| Theme | Sources in `biblio.bib` |
+|:---------------|:--------------------------------|
+| Decision theory and subjective probability | @Wald1950; @DeFinetti1937; @DeFinetti1974; @DeFinetti2017; @Lad1996; @BernardoSmith1994; @Good1983 |
+| Scoring rules and utility | @GneitingRafteryJASA2007; @JoseNauWinklerOR2008; @ZellnerJASA1986; @LamoureuxZhangRAPS2024 |
+| Geweke on simulation, prediction and models | @Geweke2005; @Geweke2010; @GewekeMcCauslandAJAE2001; @GewekeAmisanoIJF2010; @GewekeAmisanoJAE2011; @DurhamGeweke2014; @GewekeDurhamJECM2019 |
+| Monte Carlo methods | @RobertCasella2004; @RubinAnnStat1981; @RubinAnnStat1984 |
+| ABC | @BeaumontAREES2010; @SissonFanBeaumont2020; @FrazierManeesoonthornMartinMcCabeIJF2019; @PacchiardiKhooDuttaEJS2024 |
+| Updating with a loss | @BissiriHolmesWalkerJRSSB2016; @LoaizaMayaMartinFrazierJAE2021 |
+| Computation as inference | @HennigOsborneKerstingCUP2022 |
+| Reporting to others | @PoirierJEP1988a; @PoirierJEP1988b |
+| Games, syndicates and sequential analysis | @Wald1949; @WallisJASA1980; @WilsonECTA1968; @DeGroot2005 |
+| Evaluation by prediction | @Hill1990; @HillET1994; @DawidJRSSA1984 |
+| Forking paths | @GelmanLokenAmSci2014; @McElreath2020; @MenkveldJF2024 |
+| Sequential Monte Carlo | @ChopinPapaspiliopoulos2020 |
+| Monte Carlo for sequential decisions | @LongstaffSchwartzRFS2001; @PottersBouchaudSestovicPhysicaA2001; @PottersBouchaudSestovicRisk2001 |
+
+The sources below are not yet in `biblio.bib`. They are listed from memory, so the authors, years and titles must be checked against the publications before any of them is entered or cited.
+
+- O'Hagan (1987), "Monte Carlo Is Fundamentally Unsound," *The Statistician*. The objection that a Monte Carlo estimate depends on the sampling density, which is irrelevant, and ignores where the integrand was evaluated. Bears on question 5.
+- Diaconis (1988), "Bayesian Numerical Analysis," in *Statistical Decision Theory and Related Topics IV*. Numerical integration as a problem of inference.
+- O'Hagan (1991), "Bayes–Hermite Quadrature," *Journal of Statistical Planning and Inference*.
+- Kadane and Wasilkowski (1985), "Average Case $\varepsilon$-Complexity in Computer Science: A Bayesian View," in *Bayesian Statistics 2*. The average-case analysis of algorithms read as Bayesian decision theory.
+- Cockayne, Oates, Sullivan and Girolami (2019), "Bayesian Probabilistic Numerical Methods," *SIAM Review*.
+- Savage (1967), "Difficulties in the Theory of Personal Probability," and Hacking (1967), "Slightly More Realistic Personal Probability," both in *Philosophy of Science*. The person who has not yet done the computation.
+- Bernardo (1979), "Expected Information as Expected Utility," *The Annals of Statistics*. Reporting a distribution as a decision under the logarithmic score.
+- Zellner (1988), "Optimal Information Processing and Bayes's Theorem," *The American Statistician*.
+- Geweke (1989), "Bayesian Inference in Econometric Models Using Monte Carlo Integration," *Econometrica*. Importance sampling with numerical standard errors and relative numerical efficiency.
+- Lacoste-Julien, Huszár and Ghahramani (2011), "Approximate Inference for the Loss-Calibrated Bayesian," AISTATS. An approximation chosen for the decision it feeds.
+- Knoblauch, Jewson and Damoulas (2022), "An Optimization-Centric View on Bayes' Rule," *Journal of Machine Learning Research*.
+- Russell and Wefald (1991), *Do the Right Thing*, MIT Press. The value of computation.
+
+The sources below were added on 2026-12-19 for the notes of @sec-notes and their reading in @sec-response. They too are from memory and unchecked, with one exception that is marked.
+
+*ABC and GANs.*
+
+- Goodfellow and coauthors (2014), "Generative Adversarial Nets," NeurIPS.
+- Mohamed and Lakshminarayanan (2016), "Learning in Implicit Generative Models," arXiv. GANs and ABC as two answers to one problem.
+- Gutmann, Dutta, Kaski and Corander (2018), "Likelihood-Free Inference via Classification," *Statistics and Computing*. A classifier's accuracy as the ABC discrepancy.
+- Jethava and Dubhashi (2017), "Easy High-Dimensional Likelihood-Free Inference," arXiv. The method they call ABC-GAN.
+- Wang and Ročková, "Adversarial Bayesian Simulation," later titled "Generative Bayesian Inference with GANs," *Journal of Machine Learning Research* 27 (2026). A GAN trained on the ABC reference table. Title, journal and year were confirmed by a web search on 2026-12-19.
+- Kaji, Manresa and Pouliot (2023), "An Adversarial Approach to Structural Estimation," *Econometrica*. The same structure in econometrics.
+- Nowozin, Cseke and Tomioka (2016), "f-GAN," NeurIPS, and Reid and Williamson (2011), "Information, Divergence and Risk for Binary Experiments," *Journal of Machine Learning Research*. Proper scoring rules for the discriminator and the divergences they give.
+
+*Feedback and sequential testing inside samplers.*
+
+- Marjoram, Molitor, Plagnol and Tavaré (2003), "Markov Chain Monte Carlo without Likelihoods," *PNAS*.
+- Sisson, Fan and Tanaka (2007), "Sequential Monte Carlo without Likelihoods," *PNAS*, and Beaumont, Cornuet, Marin and Robert (2009), "Adaptive Approximate Bayesian Computation," *Biometrika*.
+- Gutmann and Corander (2016), "Bayesian Optimization for Likelihood-Free Inference of Simulator-Based Statistical Models," *Journal of Machine Learning Research*. Where to simulate next, chosen as a decision.
+- Prangle (2016), "Lazy ABC," *Statistics and Computing*. Abandoning a simulation early.
+- Korattikara, Chen and Welling (2014), "Austerity in MCMC Land: Cutting the Metropolis–Hastings Budget," ICML. Acceptance by a sequential test.
+- Chopin (2002), "A Sequential Particle Filter Method for Static Models," *Biometrika*.
+
+*Teams, random utility and the cost of information.*
+
+- Marschak and Radner (1972), *Economic Theory of Teams*, Yale University Press.
+- McFadden (1974), "Conditional Logit Analysis of Qualitative Choice Behavior," in *Frontiers in Econometrics*.
+- Matějka and McKay (2015), "Rational Inattention to Discrete Choices: A New Foundation for the Multinomial Logit Model," *American Economic Review*.
+
+*Workflow.*
+
+- Gelman, Vehtari and coauthors (2020), "Bayesian Workflow," arXiv.
+
+**TODO.** What Tyler has already read and where his notes on it are, so that the reading list is not started from nothing.
+
+# What the project will produce {#sec-product}
+
+*Status: open.*
+
+**TODO.** The product: a paper, a survey, a chapter, or a series of notebooks. Its audience and, if it is a paper, the journal.
+
+**TODO.** The condition under which the project is done, stated so that it can be checked.
+
+# Route {#sec-route}
+
+*Status: Claude's proposal, 2026-12-19, unconfirmed. Revised the same day after the notes of @sec-notes.*
+
+1. Tyler corrects the reading of his notes in @sec-response, beginning with the candidate thesis of @sec-thesis, and writes the thesis of @sec-project.
+2. Formalize the roles of @sec-roles on ABC by rejection, the simplest case, until the principal's score, the signal, the channel and the stopping rule are written as mathematics.
+3. Carry the formal statement to ABC in sequential Monte Carlo, Metropolis–Hastings, sequential Monte Carlo and HMC, which answers the first question of @sec-notes-structure. The table of @sec-first is the conjecture to be checked.
+4. Read what is already in print on ABC and GANs, so that the claim of novelty is placed correctly (objection 2 of @sec-objections).
+5. Formalize the evaluation game from Hill's statement of it, and say how the testbed's scoring of forecast days is an instance.
+6. Extend the classification to the other families in scope.
+7. Decide which claims need computation, and whether that computation belongs in the testbed or here.
+8. Outline the product of @sec-product.
+
+# Open questions {#sec-open}
+
+- How do the names relate? Claude's proposal in @sec-thesis is that Syndicated Monte Carlo describes, Scored Bayesian Computation prescribes, and the evaluation game tests. Unconfirmed.
+- Is the syndicate Wilson's, or is it a team in the sense of Marschak and Radner, with Wilson's question kept for the human researchers (@sec-syndicate)?
+- What are LSM and OHMC doing in the project: rows of the classification, examples of Monte Carlo that is already built around a loss, or the applications that motivate it?
+- Which of Hill's papers states the evaluation game, and how much of it is formal already?
+- Is the existing testbed repository the testbed of @sec-notes-game? (Claude's proposal in @sec-origin, unconfirmed.)
+- Is the project joint with Jake, and what is the author line?
+- Should the plan be split, with the working notes, the reading list and the classification in files of their own, once they grow?
+
+# Decisions {#sec-decisions}
+
+| Date | Decision | By |
+|:-----------|:--------------------------------------------|:------|
+| 2026-12-19 | The plan is a Quarto document, `plan.qmd`, built with a justfile. | Tyler |
+| 2026-12-19 | The aim is to classify, unify and integrate. New algorithms are not the aim. | Tyler |
+| 2026-12-19 | Working names: "Syndicated Monte Carlo," Tyler's coinage after Wilson, and "Scored Bayesian Computation," Tyler's and Jake's. | Tyler |
+| 2026-12-19 | ABC is the case to start from. | Tyler |
+| 2026-12-19 | The project is still being planned. Nothing in the working notes is settled. | Tyler |
+| 2026-12-19 | Nothing is built, neither code nor an outline of the product, until Tyler says the planning is over. | Tyler |
+| 2026-12-19 | The project lives in the git repository `~/repositories/research/Decision-Theoretic-Monte-Carlo`, moved there from Dropbox. Work across sessions is tracked by a handoff arc, `planning`. | Tyler |
+
+# References {.unnumbered}

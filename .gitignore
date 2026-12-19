@@ -30,3 +30,21 @@ JuliaLocalPreferences.toml
 
 # Conda environment and metadata created in the project directory by the CondaPkg package
 .CondaPkg/
+
+# --- this project ---
+# rendered documents: the .qmd files are the sources, render with `just`
+/*.html
+/*.pdf
+/*.tex
+/*_files/
+# Quarto's cache
+.quarto/
+# exported conversation transcripts
+/*.txt
+# the handoff repository and other scratch work
+.scratch/
+.claude/settings.local.json
+.DS_Store
+
+/.quarto/
+**/*.quarto_ipynb
