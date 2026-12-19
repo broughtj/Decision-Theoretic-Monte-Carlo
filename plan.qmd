@@ -25,11 +25,13 @@ The aim is to classify, to unify and to integrate. New Monte Carlo algorithms ar
 | Abbreviation | Meaning |
 |:-------|:--------------------------------------------|
 | ABC | Approximate Bayesian computation |
+| ABF | Approximate Bayesian forecasting |
 | GAN | Generative adversarial network |
 | HMC | Hamiltonian Monte Carlo |
 | LSM | The least-squares Monte Carlo of Longstaff and Schwartz |
 | MCMC | Markov chain Monte Carlo |
 | OHMC | Optimal hedged Monte Carlo |
+| SABL | Sequentially adaptive Bayesian learning, the algorithm of Geweke and Durham |
 | SMC | Sequential Monte Carlo |
 | SPRT | Sequential probability ratio test |
 
@@ -40,7 +42,7 @@ The aim is to classify, to unify and to integrate. New Monte Carlo algorithms ar
 
 *Status: the first paragraph is Tyler's, 2026-12-19. The account of the testbed is taken from that project's records as they stood on 2026-12-19. The last paragraph is Claude's proposal, unconfirmed.*
 
-The project has two sources, both set out in @sec-notes. The first is the observation that ABC algorithms share a basic structure with GANs. The second is the tangle of posterior samplers that Tyler and Jake met in replicating Geweke and Amisano [-@GewekeAmisanoJAE2011], with no systematic way to compare them or to choose among them.
+The project has two sources, both set out in @sec-notes. The first is the observation that ABC algorithms share a basic structure with GANs. The second is the tangle of posterior samplers that Tyler and Jake Gunther met in replicating Geweke and Amisano [-@GewekeAmisanoJAE2011], with no systematic way to compare them or to choose among them.
 
 The replication became the sampler-comparison testbed. It compares ways of producing draws of a model's parameters when the goal is one-step-ahead forecasts judged by proper scoring rules. Its thesis, stated on 2026-12-18, is that if scoring prediction is the motivation, estimating the parameters is an intermediate step that may or may not matter much, and that thinking this way leads to somewhat surprising guidance for choosing a posterior sampler. A sampler is judged there by the realized scores of its forecasts beside its computing time. A reference posterior is never the verdict.
 
@@ -61,6 +63,14 @@ The testbed is one case of a general question, worked by computation. This proje
 # Working notes of 2026-12-19 {#sec-notes}
 
 *Status: Tyler, 2026-12-19. These are rapid notes in his words, edited only into sentences, with citations added by Claude. Nothing in them is settled. Claude's reading of them is kept apart, in @sec-response.*
+
+## How it began {#sec-notes-began}
+
+It started when Jake Gunther and I were thinking about replicating Geweke and Amisano [-@GewekeAmisanoJAE2011]. We reasoned that if they were to implement their models and framework again today, in 2026 (it was 2024 when we first started), they would use a different posterior sampling strategy, perhaps the SABL algorithm of Geweke and Durham [-@GewekeDurhamJECM2019]. But who knows? Perhaps they would use some variant of HMC. How is one to decide these things?
+
+This led us to think about the garden of forking paths of posterior sampling and approximation algorithms along these same lines. Was there a more systematic way of navigating the maze of available methods? I had also just read Frazier and coauthors on approximate Bayesian forecasting [@FrazierManeesoonthornMartinMcCabeIJF2019] and was intrigued by ABC.
+
+I think there is something here even if I am getting technical details wrong, which I certainly am.
 
 ## Decision theory as a game against nature {#sec-notes-wald}
 
@@ -123,6 +133,16 @@ This suggests a formalization of Bruce Hill's "evaluation game" as the testbed f
 
 *Status: Claude's proposal, 2026-12-19, unconfirmed. Where it leans on the literature it is from memory unless a source in `biblio.bib` is cited, and the sources named without a citation are listed in @sec-reading to be checked.*
 
+## The thought in plain terms {#sec-plain}
+
+Choosing how to compute is a decision. Bayesians have a theory of how to make decisions: judge each option by what it does to the thing you care about, less what it costs. So the choice of a sampler should be made that way, and at present it is not. Samplers are compared by measures of their own, such as how close they come to the posterior or how many effective draws they give in a minute, and those are measures of a step on the way and not of the destination.
+
+The question that began the project already contains its answer. Geweke and Amisano judge their models by how well they forecast. Then the way to choose between SABL and HMC for their paper is by the same test: which gives the better forecasts for the computing it uses.
+
+The thought has a modest form and an ambitious form, and they should be kept apart. The modest form is that a sampler should be judged by the purpose it serves and by its cost. It does not depend on any of the analogies in the notes, and it survives if every one of them turns out to be wrong in detail. The ambitious form is that the known algorithms share one structure, of generator and discriminator, under which they can all be classified. That is the larger prize, and it is also where the risk is, since it may turn out to be only a new set of names.
+
+Two cautions. The answer may often be that the choice hardly matters, because any reasonable sampler gives the same forecasts. That would still be worth knowing, since it says to use the cheapest, and the testbed's first results point that way. And judging by forecasts needs a great deal of data: 100 days did not settle the testbed's comparisons. So nobody can replay the contest for every new problem, and what the project can offer in practice is guidance with reasons behind it, which is why classification is the right aim.
+
 ## A candidate thesis {#sec-thesis}
 
 The notes have one claim under them that would carry the rest, and it is offered here for Tyler to rewrite or reject.
@@ -172,6 +192,7 @@ Around the whole algorithm, each draw is an experiment bought at a cost, and whe
 - In Wallis's account Schuyler was a captain in the Navy, Garret L. Schuyler [@WallisJASA1980]. Checked on 2026-12-19 against secondary accounts found by a web search, and not against the article.
 - The entry for Menkveld et al. in `biblio.bib` has the year 2024, volume 79, number 3.
 - McElreath's phrase may be "the garden of forking data," used for counting the ways the data could have arisen. The "garden of forking paths" as a problem of workflow is Gelman and Loken's.
+- Tyler gave the journal of Geweke and Durham (2019) as the *Journal of Economic Dynamics and Control*. The entry in `biblio.bib` has the *Journal of Econometrics*, volume 210, number 1.
 - Which of Hill's papers states the evaluation game. `biblio.bib` has two candidates [@Hill1990; @HillET1994], and a web search on 2026-12-19 did not find the phrase.
 
 # Six questions about the perspective {#sec-perspective}
@@ -357,7 +378,7 @@ The sources below were added on 2026-12-19 for the notes of @sec-notes and their
 - What are LSM and OHMC doing in the project: rows of the classification, examples of Monte Carlo that is already built around a loss, or the applications that motivate it?
 - Which of Hill's papers states the evaluation game, and how much of it is formal already?
 - Is the existing testbed repository the testbed of @sec-notes-game? (Claude's proposal in @sec-origin, unconfirmed.)
-- Is the project joint with Jake, and what is the author line?
+- Is the project joint with Jake Gunther, and what is the author line?
 - Should the plan be split, with the working notes, the reading list and the classification in files of their own, once they grow?
 
 # Decisions {#sec-decisions}
